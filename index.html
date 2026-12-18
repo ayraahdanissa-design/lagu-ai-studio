@@ -143,11 +143,11 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="muted"><b>Koneksi server sendiri (lanjutan):</b> bagian ini hanya digunakan jika sudah tersedia server ACE-Step HTTPS milik Anda.</p>
   <p class="muted">Hubungkan aplikasi ke server ACE-Step 1.5 yang sedang menyala. Karena situs ini memakai HTTPS, server musik juga harus memiliki alamat HTTPS yang dapat dijangkau dari internet. Alamat localhost di laptop tidak dapat langsung dipakai dari HP.</p>
   <label>Alamat server ACE-Step</label>
-  <input id="apiBase" type="url" placeholder="Wajib HTTPS untuk situs publik, contoh: https://server-anda">
+  <input id="apiBase" type="url" value="https://ace-music-ace-step-v1-5.hf.space" placeholder="Alamat server HTTPS">
   <label>Kunci API (jika server memintanya)</label>
   <input id="apiKey" type="password" autocomplete="off" placeholder="Opsional — tidak disimpan">
   <button class="full secondary" id="testApi" onclick="cekMesin()">PERIKSA KONEKSI</button>
-  <p id="apiStatus">Belum terhubung ke server musik.</p>
+  <p id="apiStatus">Alamat API cloud ACE-Step sudah diisi otomatis. Tekan PERIKSA KONEKSI untuk menguji apakah akses API langsung diizinkan dari browser. Jika diblokir oleh layanan, gunakan tombol generator cloud dan impor MP3.</p>
   <label>Durasi lagu</label>
   <select id="durasi"><option value="60">1 menit (uji coba)</option><option value="120">2 menit</option><option value="180">3 menit</option></select>
   <button class="full green" id="buatMusik" onclick="buatMusik()">♫ BUAT MUSIK + VOKAL (MP3)</button>
