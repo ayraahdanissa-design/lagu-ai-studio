@@ -1,5 +1,5 @@
-const CACHE_NAME = "lagu-ai-studio-v15";
-const CORE = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "lagu-ai-studio-v16";
+const CORE = ["./", "./index.html", "./manifest.json", "./privacy.html", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
