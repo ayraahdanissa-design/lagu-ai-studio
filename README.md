@@ -15,6 +15,13 @@ Situs publik ini menggunakan HTTPS. Browser akan memblokir koneksi dari situs HT
 
 Alamat `localhost` hanya menunjuk perangkat yang sedang membuka browser. Jika aplikasi dibuka dari HP, `localhost` menunjuk HP, bukan laptop.
 
+## Generator cloud untuk dicoba dari HP
+
+Aplikasi menyediakan tautan ke demo ACE-Step yang berjalan di Hugging Face Spaces:
+https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5
+
+Ini adalah layanan terpisah untuk mencoba pembuatan musik. Hasil dari demo belum otomatis masuk ke koleksi lokal Lagu AI Studio. Antrean, ketersediaan, dan kuota mengikuti kebijakan layanan Hugging Face.
+
 ## API ACE-Step
 
 Panel menggunakan API resmi ACE-Step:
