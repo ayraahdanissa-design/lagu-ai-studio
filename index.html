@@ -121,6 +121,23 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="pesan"></p>
  </section>
 
+
+ <section class="card" id="musicEngine">
+  <h2>🎵 Generator Musik AI</h2>
+  <p class="muted">Hubungkan aplikasi ke server ACE-Step 1.5 yang menjalankan mesin pembuat musik. Alamat server harus dapat dijangkau dari perangkat ini.</p>
+  <label>Alamat server ACE-Step</label>
+  <input id="apiBase" type="url" placeholder="Contoh: http://alamat-server:8001">
+  <label>Kunci API (jika server memintanya)</label>
+  <input id="apiKey" type="password" autocomplete="off" placeholder="Opsional — tidak disimpan">
+  <button class="full secondary" id="testApi" onclick="cekMesin()">PERIKSA KONEKSI</button>
+  <p id="apiStatus">Belum terhubung ke server musik.</p>
+  <label>Durasi lagu</label>
+  <select id="durasi"><option value="60">1 menit (uji coba)</option><option value="120">2 menit</option><option value="180">3 menit</option></select>
+  <button class="full green" id="buatMusik" onclick="buatMusik()">♫ BUAT MUSIK + VOKAL (MP3)</button>
+  <audio id="audioHasil" class="audio-result" controls hidden></audio>
+  <a id="unduhHasil" class="linkbtn full secondary" hidden download="lagu-ai-studio.mp3">UNDUH MP3</a>
+ </section>
+
  <section class="card">
   <h2>📚 Koleksi Lagu Saya</h2>
   <div id="daftar"></div>
@@ -371,6 +388,7 @@ function hapusProyek(i){
 }
 
 tampil();
+document.getElementById("apiBase").value=localStorage.getItem("laguAceApiBase")||"";
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
