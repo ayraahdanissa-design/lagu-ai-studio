@@ -103,9 +103,12 @@ button:disabled{opacity:.55;cursor:wait}
    <b>Standar penulisan:</b> lirik harus memiliki cerita yang utuh, pilihan kata yang kuat, rima alami, reff yang berkesan, dan tidak mengulang kalimat hanya untuk memenuhi baris.
   </div>
 
-  <button class="full" onclick="buatArahan()">✨ SUSUN ARAHAN LIRIK</button>
-  <button class="full secondary" onclick="salinArahan()">📋 SALIN ARAHAN</button>
-  <a class="linkbtn full green" href="https://chatgpt.com/" target="_blank" rel="noopener">BUKA CHATGPT UNTUK MENULIS LIRIK</a>
+  <label>Alamat layanan AI lirik</label>
+  <input id="lyricsApi" type="url" placeholder="Alamat backend Lagu AI Studio (diisi setelah layanan aktif)">
+  <button class="full green" id="buatLirikBtn" onclick="buatLirikAI()">✨ BUAT LIRIK DENGAN AI</button>
+  <p id="lyricsStatus" class="muted">Generator AI internal menunggu alamat backend aktif.</p>
+  <button class="full secondary" onclick="buatArahan()">SUSUN ARAHAN LIRIK MANUAL</button>
+  <button class="full secondary" onclick="salinArahan()">📋 SALIN ARAHAN MANUAL</button>
 
   <label>Arahan penulisan lirik</label>
   <textarea id="arahan" placeholder="Arahan lirik akan disusun di sini..." style="min-height:220px"></textarea>
@@ -318,6 +321,35 @@ async function salinBahanMusik(){
 
 function nilai(id){
  return document.getElementById(id).value.trim();
+}
+
+
+async function buatLirikAI(){
+ const endpoint=nilai("lyricsApi").replace(/\\/$/,"");
+ const status=document.getElementById("lyricsStatus");
+ const btn=document.getElementById("buatLirikBtn");
+ if(!endpoint){status.textContent="Backend belum aktif. Alamat layanan akan diisi setelah deployment Cloudflare selesai.";return;}
+ if(!nilai("tema")||!nilai("cerita")){status.textContent="Isi tema dan cerita lagu terlebih dahulu.";return;}
+ btn.disabled=true;status.textContent="AI sedang menulis lirik...";
+ try{
+  localStorage.setItem("laguLyricsApi",endpoint);
+  const response=await fetch(endpoint+"/api/lyrics",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    title:nilai("judul"),theme:nilai("tema"),story:nilai("cerita"),
+    message:nilai("pesanInti"),genre:nilai("genre"),mood:nilai("suasana"),style:nilai("gaya")
+   })
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||"HTTP "+response.status);
+  document.getElementById("lirik").value=data.lyrics;
+  if(!nilai("judul")){
+   const first=data.lyrics.split("\\n")[0].replace(/^#+\\s*/,"").replace(/^["']|["']$/g,"").slice(0,120);
+   if(first)document.getElementById("judul").value=first;
+  }
+  status.textContent="Lirik berhasil dibuat oleh AI internal. Silakan periksa dan edit sebelum disimpan.";
+ }catch(e){status.textContent="Generator belum berhasil: "+e.message;}
+ finally{btn.disabled=false;}
 }
 
 function buatArahan(){
@@ -548,6 +580,7 @@ tampilkanKoleksiAudio();
 
 tampil();
 const savedApi=localStorage.getItem("laguAceApiBase")||""; if(savedApi) document.getElementById("apiBase").value=savedApi;
+const savedLyricsApi=localStorage.getItem("laguLyricsApi")||""; if(savedLyricsApi) document.getElementById("lyricsApi").value=savedLyricsApi;
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 
