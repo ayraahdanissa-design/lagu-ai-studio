@@ -26,8 +26,8 @@ Ini adalah layanan terpisah untuk mencoba pembuatan musik. Halaman Space saat in
 
 Panel menggunakan API resmi ACE-Step:
 - `GET /health`
-- `POST /release_task`
-- `POST /query_result`
+- `POST /v1/music/generate`
+- `GET /v1/jobs/{job_id}` untuk memeriksa status pekerjaan
 - hasil audio melalui `GET /v1/audio?path=...`
 
 Dokumentasi: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
