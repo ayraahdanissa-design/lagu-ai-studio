@@ -141,13 +141,13 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="muted">Jika generator tidak muncul di dalam kotak, gunakan tombol BUKA GENERATOR MUSIK CLOUD di atas. Ketersediaan dan kuota mengikuti layanan Hugging Face.</p>
   <hr style="border:0;border-top:1px solid #34405e;margin:20px 0">
   <p class="muted"><b>Koneksi API otomatis (opsional):</b> hanya untuk server ACE-Step REST API HTTPS yang memang Anda miliki dan dapat diakses dari internet. Generator cloud di atas adalah antarmuka terpisah; alamat halaman cloud tidak otomatis menjadi alamat API.</p>
-  <p class="muted">Tombol BUAT MUSIK + VOKAL hanya bekerja jika server REST API kompatibel tersedia, termasuk izin CORS untuk situs ini. Belum ada server seperti itu yang terhubung. Untuk saat ini, gunakan generator cloud di atas, lalu impor MP3 ke koleksi aplikasi.</p>
+  <p class="muted">ACE-Step menyediakan REST API resmi pada layanan cloud ini. Aplikasi akan mencoba menghubungkan tombol pembuatan lagu langsung ke API tersebut. Ketersediaan server, antrean GPU gratis, dan izin CORS mengikuti Hugging Face; jika layanan sedang tidur atau membatasi akses browser, gunakan tombol buka generator cloud sebagai cadangan.</p>
   <label>Alamat server ACE-Step</label>
-  <input id="apiBase" type="url" value="" placeholder="Kosong — isi hanya jika punya server REST API HTTPS">
+  <input id="apiBase" type="url" value="https://ace-music-ace-step-v1-5.hf.space" placeholder="Server ACE-Step HTTPS">
   <label>Kunci API (jika server memintanya)</label>
   <input id="apiKey" type="password" autocomplete="off" placeholder="Opsional — tidak disimpan">
   <button class="full secondary" id="testApi" onclick="cekMesin()">PERIKSA KONEKSI</button>
-  <p id="apiStatus">Belum ada server REST API yang terhubung. Generator cloud di atas tetap bisa dibuka; setelah membuat lagu, unduh MP3 dan impor ke koleksi aplikasi. Pembuatan otomatis di tombol bawah memerlukan server REST API tersendiri.</p>
+  <p id="apiStatus">Mencoba menghubungkan API ACE-Step cloud. Tekan PERIKSA KONEKSI untuk menguji server. Pembuatan lagu tetap bergantung pada ketersediaan GPU dan antrean layanan cloud.</p>
   <label>Durasi lagu</label>
   <select id="durasi"><option value="60">1 menit (uji coba)</option><option value="120">2 menit</option><option value="180">3 menit</option></select>
   <button class="full green" id="buatMusik" onclick="buatMusik()">♫ BUAT MUSIK + VOKAL (MP3)</button>
@@ -519,7 +519,7 @@ document.getElementById("fileMp3").addEventListener("change",async function(){
 tampilkanKoleksiAudio();
 
 tampil();
-const savedApi=localStorage.getItem("laguAceApiBase")||""; document.getElementById("apiBase").value=savedApi==="https://ace-music-ace-step-v1-5.hf.space"?"":savedApi; if(savedApi==="https://ace-music-ace-step-v1-5.hf.space")localStorage.removeItem("laguAceApiBase");
+const savedApi=localStorage.getItem("laguAceApiBase")||""; if(savedApi) document.getElementById("apiBase").value=savedApi;
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
