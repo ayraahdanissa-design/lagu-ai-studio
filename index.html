@@ -141,13 +141,13 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="muted">Jika generator tidak muncul di dalam kotak, gunakan tombol BUKA GENERATOR MUSIK CLOUD di atas. Ketersediaan dan kuota mengikuti layanan Hugging Face.</p>
   <hr style="border:0;border-top:1px solid #34405e;margin:20px 0">
   <p class="muted"><b>Koneksi API otomatis (opsional):</b> hanya untuk server ACE-Step REST API HTTPS yang memang Anda miliki dan dapat diakses dari internet. Generator cloud di atas adalah antarmuka terpisah; alamat halaman cloud tidak otomatis menjadi alamat API.</p>
-  <p class="muted">ACE-Step menyediakan REST API resmi pada layanan cloud ini. Aplikasi akan mencoba menghubungkan tombol pembuatan lagu langsung ke API tersebut. Ketersediaan server, antrean GPU gratis, dan izin CORS mengikuti Hugging Face; jika layanan sedang tidur atau membatasi akses browser, gunakan tombol buka generator cloud sebagai cadangan.</p>
+  <p class="muted">Catatan penting: halaman demo Hugging Face di atas bukan otomatis server REST API. Tombol pembuatan langsung hanya berfungsi jika tersedia server ACE-Step REST API terpisah yang aktif, memakai HTTPS, dan mengizinkan CORS. Belum ada server gratis seperti itu yang berhasil diverifikasi untuk aplikasi ini.</p>
   <label>Alamat server ACE-Step</label>
-  <input id="apiBase" type="url" value="https://ace-music-ace-step-v1-5.hf.space" placeholder="Server ACE-Step HTTPS">
+  <input id="apiBase" type="url" placeholder="Kosongkan jika belum memiliki server REST API HTTPS">
   <label>Kunci API (jika server memintanya)</label>
   <input id="apiKey" type="password" autocomplete="off" placeholder="Opsional — tidak disimpan">
   <button class="full secondary" id="testApi" onclick="cekMesin()">PERIKSA KONEKSI</button>
-  <p id="apiStatus">Mencoba menghubungkan API ACE-Step cloud. Tekan PERIKSA KONEKSI untuk menguji server. Pembuatan lagu tetap bergantung pada ketersediaan GPU dan antrean layanan cloud.</p>
+  <p id="apiStatus">Belum ada server REST API yang dikonfigurasi. Demo cloud di atas dibuka secara terpisah.</p>
   <label>Durasi lagu</label>
   <select id="durasi"><option value="60">1 menit (uji coba)</option><option value="120">2 menit</option><option value="180">3 menit</option></select>
   <button class="full green" id="buatMusik" onclick="buatMusik()">♫ BUAT MUSIK + VOKAL (MP3)</button>
