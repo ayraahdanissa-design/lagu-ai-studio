@@ -1,0 +1,6 @@
+name = "lagu-ai-studio-lyrics"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+
+[ai]
+binding = "AI"
