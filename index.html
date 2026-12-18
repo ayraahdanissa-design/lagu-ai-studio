@@ -3,22 +3,27 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lagu AI Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
-header{padding:22px;background:#151e33}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#151e33;border-bottom:1px solid #303c58}
 .logo{font-size:25px;font-weight:bold;color:#c5a4ff}
-main{max-width:700px;margin:auto;padding:20px}
-.hero{padding:25px;background:linear-gradient(135deg,#512c91,#183d70);border-radius:16px}
-.card{background:#151e33;padding:20px;border-radius:16px;margin-top:20px}
-label{display:block;margin:17px 0 8px}
+main{max-width:750px;margin:auto;padding:18px}
+.hero{padding:25px;background:linear-gradient(135deg,#512c91,#183d70);border-radius:17px}
+.card{background:#151e33;padding:20px;border-radius:15px;margin-top:18px}
+label{display:block;margin:16px 0 8px}
 input,textarea,select{width:100%;padding:13px;background:#0b1428;color:white;border:1px solid #46516e;border-radius:9px;font-size:15px}
-textarea{min-height:110px}
-button{width:100%;padding:15px;background:#8258df;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px}
-#hasil{display:none;margin-top:15px;padding:15px;background:#263653;border-radius:10px}
+textarea{min-height:100px}
+button{padding:13px;border:0;border-radius:9px;background:#8056db;color:white;font-weight:bold;margin-top:14px;cursor:pointer}
+.full{width:100%}
+.secondary{background:#34435e}
+.danger{background:#a83c55}
+.project{padding:14px;background:#202d49;border-radius:10px;margin-top:12px}
+.project button{margin-right:5px}
 small{color:#b4bdd0}
+#pesan{color:#bba5ff}
 </style>
 </head>
 <body>
@@ -29,12 +34,14 @@ small{color:#b4bdd0}
 <main>
 <div class="hero">
 <h1>Ciptakan Lagu Impianmu</h1>
-<p>Ubah ide dan perasaan menjadi sebuah karya musik.</p>
+<p>Wujudkan ide, cerita dan perasaan menjadi karya musik.</p>
 </div>
+
 <div class="card">
 <h2>🎵 Studio Musik</h2>
 <label>Judul Lagu</label>
-<input id="judul" placeholder="Masukkan judul lagu">
+<input id="judul" placeholder="Judul lagu">
+
 <label>Genre Musik</label>
 <select id="genre">
 <option>Pop Ballad</option>
@@ -45,7 +52,10 @@ small{color:#b4bdd0}
 <option>Akustik</option>
 <option>Religi</option>
 <option>Orkestra</option>
+<option>Country</option>
+<option>R&B</option>
 </select>
+
 <label>Suasana Lagu</label>
 <select id="suasana">
 <option>Romantis dan menyentuh</option>
@@ -54,21 +64,124 @@ small{color:#b4bdd0}
 <option>Tenang dan damai</option>
 <option>Megah dan dramatis</option>
 </select>
+
 <label>Lirik Lagu</label>
-<textarea id="lirik" placeholder="Tulis lirik lagu di sini"></textarea>
-<label>Deskripsi Musik</label>
-<textarea id="deskripsi" placeholder="Jelaskan musik dan vokal yang diinginkan"></textarea>
-<button onclick="buat()">Simpan Konsep Lagu</button>
-<div id="hasil"></div>
+<textarea id="lirik" placeholder="Tuliskan lirik lagu..."></textarea>
+
+<label>Deskripsi Musik dan Vokal</label>
+<textarea id="deskripsi" placeholder="Jelaskan aransemen, instrumen dan karakter vokal..."></textarea>
+
+<button class="full" onclick="simpan()">💾 SIMPAN PROYEK</button>
+<button class="full secondary" onclick="baru()">＋ PROYEK BARU</button>
+<p id="pesan"></p>
+</div>
+
+<div class="card">
+<h2>📚 Koleksi Lagu Saya</h2>
+<div id="daftar"></div>
 </div>
 </main>
+
 <script>
-function buat(){
-let j=document.getElementById('judul').value.trim();
-let h=document.getElementById('hasil');
-h.style.display='block';
-h.textContent=j?'Konsep lagu '+j+' berhasil disiapkan. Ini masih demo, belum menghasilkan audio.':'Silakan isi judul lagu terlebih dahulu.';
+let proyek=[];
+let edit=-1;
+
+try{
+proyek=JSON.parse(localStorage.getItem("laguStudio")||"[]");
+if(!Array.isArray(proyek))proyek=[];
+}catch(e){proyek=[]}
+
+function simpan(){
+let judul=document.getElementById("judul").value.trim();
+if(!judul){alert("Masukkan judul lagu!");return}
+
+let data={
+judul:judul,
+genre:document.getElementById("genre").value,
+suasana:document.getElementById("suasana").value,
+lirik:document.getElementById("lirik").value,
+deskripsi:document.getElementById("deskripsi").value
+};
+
+if(edit>=0)proyek[edit]=data;
+else proyek.push(data);
+
+try{
+localStorage.setItem("laguStudio",JSON.stringify(proyek));
+document.getElementById("pesan").textContent="Proyek berhasil disimpan!";
+edit=-1;
+baruForm();
+tampil();
+}catch(e){
+alert("Penyimpanan gagal. Ruang penyimpanan mungkin penuh.");
 }
+}
+
+function baruForm(){
+["judul","lirik","deskripsi"].forEach(id=>{
+document.getElementById(id).value="";
+});
+document.getElementById("genre").selectedIndex=0;
+document.getElementById("suasana").selectedIndex=0;
+}
+
+function baru(){
+edit=-1;
+baruForm();
+document.getElementById("pesan").textContent="Proyek baru siap dibuat.";
+window.scrollTo(0,0);
+}
+
+function tampil(){
+let area=document.getElementById("daftar");
+area.innerHTML="";
+if(!proyek.length){
+area.textContent="Belum ada proyek tersimpan.";
+return;
+}
+
+proyek.forEach((p,i)=>{
+let box=document.createElement("div");
+box.className="project";
+let h=document.createElement("b");
+h.textContent=p.judul;
+let info=document.createElement("p");
+info.textContent=p.genre+" • "+p.suasana;
+
+let buka=document.createElement("button");
+buka.textContent="Edit";
+buka.onclick=()=>muat(i);
+
+let hapus=document.createElement("button");
+hapus.textContent="Hapus";
+hapus.className="danger";
+hapus.onclick=()=>hapusProyek(i);
+
+box.append(h,info,buka,hapus);
+area.append(box);
+});
+}
+
+function muat(i){
+let p=proyek[i];
+document.getElementById("judul").value=p.judul;
+document.getElementById("genre").value=p.genre;
+document.getElementById("suasana").value=p.suasana;
+document.getElementById("lirik").value=p.lirik;
+document.getElementById("deskripsi").value=p.deskripsi;
+edit=i;
+document.getElementById("pesan").textContent="Sedang mengedit proyek.";
+window.scrollTo(0,0);
+}
+
+function hapusProyek(i){
+if(!confirm("Yakin ingin menghapus proyek ini?"))return;
+proyek.splice(i,1);
+localStorage.setItem("laguStudio",JSON.stringify(proyek));
+tampil();
+}
+
+tampil();
 </script>
 </body>
 </html>
