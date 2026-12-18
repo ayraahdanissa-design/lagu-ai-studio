@@ -292,7 +292,8 @@ function bukaACEFree(){
  const lirik=nilai("lirik");
  const status=document.getElementById("apiStatus");
  if(!lirik){status.textContent="Isi lirik terlebih dahulu, lalu buka mesin musik.";return;}
- const tab=window.open("https://acemusic.ai/create/","_blank","noopener");
+ const tab=window.open("https://acemusic.ai/create/","_blank");
+ if(tab) tab.opener=null;
  salinBahanMusik();
  status.textContent=tab
   ?"Bahan lagu disalin. Di tab ACE Music, pilih ACE-Step 1.5, tempelkan lirik dan arahan, lalu buat serta unduh MP3."
