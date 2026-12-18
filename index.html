@@ -124,9 +124,9 @@ button:disabled{opacity:.55;cursor:wait}
 
  <section class="card" id="musicEngine">
   <h2>🎵 Generator Musik AI</h2>
-  <p class="muted">Hubungkan aplikasi ke server ACE-Step 1.5 yang menjalankan mesin pembuat musik. Alamat server harus dapat dijangkau dari perangkat ini.</p>
+  <p class="muted">Hubungkan aplikasi ke server ACE-Step 1.5 yang sedang menyala. Karena situs ini memakai HTTPS, server musik juga harus memiliki alamat HTTPS yang dapat dijangkau dari internet. Alamat localhost di laptop tidak dapat langsung dipakai dari HP.</p>
   <label>Alamat server ACE-Step</label>
-  <input id="apiBase" type="url" placeholder="Contoh: http://alamat-server:8001">
+  <input id="apiBase" type="url" placeholder="Wajib HTTPS untuk situs publik, contoh: https://server-anda">
   <label>Kunci API (jika server memintanya)</label>
   <input id="apiKey" type="password" autocomplete="off" placeholder="Opsional — tidak disimpan">
   <button class="full secondary" id="testApi" onclick="cekMesin()">PERIKSA KONEKSI</button>
@@ -168,7 +168,7 @@ function headersApi(){
 }
 async function cekMesin(){
  const b=baseApi(), s=document.getElementById("apiStatus"), btn=document.getElementById("testApi");
- if(!b){s.textContent="Masukkan alamat server ACE-Step terlebih dahulu.";return}
+ if(!b){s.textContent="Masukkan alamat server ACE-Step terlebih dahulu.";return} if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Alamat server harus diawali https:// karena situs aplikasi ini memakai HTTPS. Alamat http:// atau localhost akan diblokir browser.";return}
  btn.disabled=true;s.textContent="Memeriksa server...";
  try{
   const r=await fetch(b+"/health",{headers:document.getElementById("apiKey").value?{"Authorization":"Bearer "+document.getElementById("apiKey").value.trim()}:{}});
@@ -182,7 +182,7 @@ async function cekMesin(){
 async function buatMusik(){
  const b=baseApi(), l=nilai("lirik"), d=nilai("deskripsi"), g=nilai("genre");
  const s=document.getElementById("apiStatus"), btn=document.getElementById("buatMusik");
- if(!b){s.textContent="Isi alamat server ACE-Step dan periksa koneksi dahulu.";return}
+ if(!b){s.textContent="Isi alamat server ACE-Step dan periksa koneksi dahulu.";return} if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Server harus menggunakan HTTPS agar browser mengizinkan koneksi dari aplikasi ini.";return}
  if(!l){s.textContent="Masukkan lirik lagu terlebih dahulu.";return}
  btn.disabled=true;
  document.getElementById("audioHasil").hidden=true;
@@ -206,7 +206,7 @@ async function buatMusik(){
     let result=item.result;
     if(typeof result==="string"){try{result=JSON.parse(result)}catch(e){}}
     const first=Array.isArray(result)?result[0]:result;
-    const file=first?.file||first?.audio_url;
+    const file=first?.file||first?.audio_url?.url||first?.audio_url;
     if(!file)throw new Error("Lagu selesai tetapi alamat file MP3 tidak ditemukan.");
     const url=/^https?:\/\//i.test(file)?file:b+file;
     const audio=document.getElementById("audioHasil");
