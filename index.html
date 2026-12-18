@@ -542,7 +542,7 @@ const savedApi=localStorage.getItem("laguAceApiBase")||""; if(savedApi) document
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 
 <script type="module">
-import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client@1.15.0/dist/index.min.js";
+import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/index.min.js";
 
 window.buatMusikCloud = async function(){
  const status=document.getElementById("apiStatus");
