@@ -124,6 +124,14 @@ button:disabled{opacity:.55;cursor:wait}
 
  <section class="card" id="musicEngine">
   <h2>🎵 Generator Musik AI</h2>
+  <div class="note">
+   <b>Ingin mencoba membuat lagu dari HP sekarang?</b><br>
+   Ada demo ACE-Step berbasis cloud yang sedang berjalan. Tombol di bawah membuka layanan terpisah; hasil dan antrean pemrosesan berada di layanan tersebut, belum otomatis tersimpan ke Koleksi Lagu aplikasi ini.
+  </div>
+  <a class="linkbtn full green" href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">♫ BUKA GENERATOR MUSIK CLOUD</a>
+  <p class="muted">Layanan cloud dapat memiliki antrean dan batas pemakaian. Jangan masukkan informasi pribadi atau rahasia ke prompt.</p>
+  <hr style="border:0;border-top:1px solid #34405e;margin:20px 0">
+  <p class="muted"><b>Koneksi server sendiri (lanjutan):</b> bagian ini hanya digunakan jika sudah tersedia server ACE-Step HTTPS milik Anda.</p>
   <p class="muted">Hubungkan aplikasi ke server ACE-Step 1.5 yang sedang menyala. Karena situs ini memakai HTTPS, server musik juga harus memiliki alamat HTTPS yang dapat dijangkau dari internet. Alamat localhost di laptop tidak dapat langsung dipakai dari HP.</p>
   <label>Alamat server ACE-Step</label>
   <input id="apiBase" type="url" placeholder="Wajib HTTPS untuk situs publik, contoh: https://server-anda">
