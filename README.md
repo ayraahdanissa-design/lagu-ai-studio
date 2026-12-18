@@ -17,10 +17,10 @@ Alamat `localhost` hanya menunjuk perangkat yang sedang membuka browser. Jika ap
 
 ## Generator cloud untuk dicoba dari HP
 
-Aplikasi menyediakan tautan ke demo ACE-Step yang berjalan di Hugging Face Spaces:
+Aplikasi menyediakan tautan dan panel sematan (iframe) menuju demo ACE-Step di Hugging Face Spaces:
 https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5
 
-Ini adalah layanan terpisah untuk mencoba pembuatan musik. Antrean, ketersediaan, dan kuota mengikuti kebijakan layanan Hugging Face. Hasil dari demo belum otomatis masuk ke koleksi lokal Lagu AI Studio.
+Demo tersebut dapat dicoba tanpa menyiapkan server milik sendiri. Ketersediaan, antrean, dan batas penggunaan mengikuti kebijakan Hugging Face/ZeroGPU dan dapat berubah. Jika panel sematan tidak tampil di browser, buka tautan demo secara langsung. Hasil audio tetap perlu diunduh dari demo lalu diimpor ke koleksi MP3 Lagu AI Studio; belum ada integrasi otomatis antara demo dan koleksi lokal.
 
 ## API ACE-Step
 
