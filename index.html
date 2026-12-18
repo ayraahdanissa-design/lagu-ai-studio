@@ -153,7 +153,9 @@ button:disabled{opacity:.55;cursor:wait}
   <input id="fileMp3" type="file" accept="audio/*">
   <audio id="previewMp3" class="audio-result" controls hidden></audio>
   <a id="downloadMp3" class="linkbtn full green" hidden download="lagu-ai-studio.mp3">UNDUH / SIMPAN LAGU</a>
-  <p class="muted">File diputar langsung dari perangkat ini dan tidak diunggah ke server. Untuk saat ini, file tidak otomatis tersimpan ke Koleksi Lagu.</p>
+  <h3>Lagu tersimpan di perangkat</h3>
+  <div id="koleksiMp3" class="project">Memuat koleksi audio...</div>
+  <p class="muted">File disimpan secara lokal di perangkat ini, bukan di server. Menghapus data browser dapat menghapus koleksi ini.</p>
  </section>
 
  <section class="card">
@@ -407,7 +409,49 @@ function hapusProyek(i){
 }
 
 let fileAudioAktif="";
-document.getElementById("fileMp3").addEventListener("change",function(){
+let dbAudio=null;
+function bukaDatabaseAudio(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("Penyimpanan audio tidak didukung browser ini."));return;}
+  const req=indexedDB.open("LaguAIStudioAudio",1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("audio"))db.createObjectStore("audio",{keyPath:"id",autoIncrement:true});};
+  req.onsuccess=()=>{dbAudio=req.result;resolve(dbAudio);};
+  req.onerror=()=>reject(req.error||new Error("Database audio gagal dibuka."));
+ });
+}
+async function simpanAudioLokal(file){
+ const db=dbAudio||await bukaDatabaseAudio();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("audio","readwrite");
+  tx.objectStore("audio").add({name:file.name,type:file.type||"audio/mpeg",blob:file,createdAt:Date.now()});
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Gagal menyimpan audio."));
+ });
+}
+async function tampilkanKoleksiAudio(){
+ const area=document.getElementById("koleksiMp3");
+ try{
+  const db=dbAudio||await bukaDatabaseAudio();
+  const items=await new Promise((resolve,reject)=>{
+   const req=db.transaction("audio","readonly").objectStore("audio").getAll();
+   req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+  });
+  area.replaceChildren();
+  if(!items.length){area.textContent="Belum ada MP3 tersimpan. Pilih file audio di atas untuk menambahkannya.";return;}
+  items.sort((a,b)=>b.createdAt-a.createdAt);
+  items.forEach(item=>{
+   const wrap=document.createElement("div");wrap.className="project";
+   const name=document.createElement("b");name.textContent=item.name||"Lagu tanpa judul";
+   const date=document.createElement("p");date.textContent=new Date(item.createdAt).toLocaleString("id-ID");
+   const audio=document.createElement("audio");audio.controls=true;audio.className="audio-result";audio.src=URL.createObjectURL(item.blob);
+   const actions=document.createElement("div");actions.className="actions";
+   const download=document.createElement("a");download.className="linkbtn green";download.textContent="Unduh";download.href=audio.src;download.download=item.name||"lagu.mp3";
+   const del=document.createElement("button");del.className="danger";del.textContent="Hapus";
+   del.onclick=async()=>{if(!confirm("Hapus lagu ini dari perangkat?"))return;const tx=db.transaction("audio","readwrite");tx.objectStore("audio").delete(item.id);tx.oncomplete=()=>{URL.revokeObjectURL(audio.src);tampilkanKoleksiAudio();};};
+   actions.append(download,del);wrap.append(name,date,audio,actions);area.append(wrap);
+  });
+ }catch(e){area.textContent="Koleksi audio tidak dapat dibuka: "+e.message;}
+}
+document.getElementById("fileMp3").addEventListener("change",async function(){
  const file=this.files&&this.files[0];
  const audio=document.getElementById("previewMp3");
  const link=document.getElementById("downloadMp3");
@@ -420,8 +464,11 @@ document.getElementById("fileMp3").addEventListener("change",function(){
  fileAudioAktif=URL.createObjectURL(file);
  audio.src=fileAudioAktif;audio.hidden=false;
  link.href=fileAudioAktif;link.download=file.name||"lagu-ai-studio.mp3";link.hidden=false;
+ try{await simpanAudioLokal(file);await tampilkanKoleksiAudio();document.getElementById("pesan").textContent="Lagu berhasil disimpan di perangkat.";}
+ catch(e){alert("Lagu dapat diputar, tetapi gagal disimpan: "+e.message);}
  document.getElementById("importAudio").scrollIntoView({behavior:"smooth",block:"start"});
 });
+tampilkanKoleksiAudio();
 
 tampil();
 document.getElementById("apiBase").value=localStorage.getItem("laguAceApiBase")||"";
