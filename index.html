@@ -129,6 +129,8 @@ button:disabled{opacity:.55;cursor:wait}
    Demo resmi ACE-Step tersedia sebagai layanan cloud terpisah. Tombol di bawah membuka layanan terpisah; hasil dan antrean pemrosesan berada di layanan tersebut, belum otomatis tersimpan ke Koleksi Lagu aplikasi ini.
   </div>
   <a class="linkbtn full green" href="https://huggingface.co/spaces/ACE-Step/Ace-Step-v1.5" target="_blank" rel="noopener">♫ BUKA GENERATOR MUSIK CLOUD</a>
+  <button class="full secondary" type="button" onclick="salinBahanMusik()">📋 SALIN LIRIK + ARAHAN MUSIK</button>
+  <p id="statusSalinMusik" class="muted">Salin bahan lagu di sini, lalu tempelkan ke generator cloud.</p>
   <p class="muted">Layanan cloud dapat memiliki antrean dan batas pemakaian. Jangan masukkan informasi pribadi atau rahasia ke prompt.</p>
   <hr style="border:0;border-top:1px solid #34405e;margin:20px 0">
   <p class="muted"><b>Koneksi server sendiri (lanjutan):</b> bagian ini hanya digunakan jika sudah tersedia server ACE-Step HTTPS milik Anda.</p>
@@ -241,6 +243,34 @@ async function buatMusik(){
  }catch(e){
   s.textContent="Belum berhasil: "+e.message+" Jika muncul masalah CORS, server perlu mengizinkan alamat website ini.";
  }finally{btn.disabled=false}
+}
+
+
+async function salinBahanMusik(){
+ const lirik=nilai("lirik");
+ if(!lirik){document.getElementById("statusSalinMusik").textContent="Isi lirik lagu terlebih dahulu.";return;}
+ const teks=[
+  "BUAT LAGU LENGKAP DENGAN VOKAL",
+  "Judul: "+(nilai("judul")||"Lagu baru"),
+  "Genre: "+nilai("genre"),
+  "Suasana: "+nilai("suasana"),
+  "Gaya: "+nilai("gaya"),
+  "Arahan aransemen dan vokal: "+(nilai("deskripsi")||"Buat aransemen musik yang matang, melodi kuat, vokal ekspresif, dinamika berkembang, dan hasil produksi bersih."),
+  "",
+  "LIRIK:",
+  lirik
+ ].join("\n");
+ const status=document.getElementById("statusSalinMusik");
+ try{
+  await navigator.clipboard.writeText(teks);
+  status.textContent="Bahan lagu berhasil disalin. Buka generator cloud dan tempelkan pada kolom yang sesuai.";
+ }catch(e){
+  const area=document.createElement("textarea");
+  area.value=teks;area.style.position="fixed";area.style.opacity="0";
+  document.body.append(area);area.select();
+  const ok=document.execCommand("copy");area.remove();
+  status.textContent=ok?"Bahan lagu berhasil disalin.":"Tidak bisa menyalin otomatis di browser ini.";
+ }
 }
 
 function nilai(id){
