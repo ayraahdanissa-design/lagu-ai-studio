@@ -134,7 +134,11 @@ button:disabled{opacity:.55;cursor:wait}
   <button class="full secondary" type="button" onclick="salinBahanMusik()">📋 SALIN LIRIK + ARAHAN MUSIK</button>
   <p id="statusSalinMusik" class="muted">Tombol ini menyalin judul, genre, suasana, arahan aransemen, dan lirik sekaligus.</p>
   <a class="linkbtn full green" href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">♫ BUKA GENERATOR MUSIK CLOUD</a>
-  <p class="muted">Generator cloud resmi ACE-Step kini diarahkan ke halaman ACE-Music. Layanan memakai antrean dan kuota ZeroGPU akun Hugging Face; penggunaan API langsung memerlukan autentikasi akun. Hasilnya belum otomatis masuk ke koleksi aplikasi.</p>
+  <p class="muted">Generator cloud ditampilkan di bawah. Salin lirik dan arahan dari tombol di atas, lalu tempelkan pada generator. Setelah selesai, unduh audio dan masukkan ke koleksi MP3 aplikasi.</p>
+  <div style="margin-top:14px;border:1px solid #34405e;border-radius:12px;overflow:hidden;background:#0a1429">
+   <iframe title="ACE-Step Music Generator" src="https://ace-music-ace-step-v1-5.hf.space" style="display:block;width:100%;height:760px;border:0" loading="lazy" allow="clipboard-read; clipboard-write; autoplay"></iframe>
+  </div>
+  <p class="muted">Jika generator tidak muncul di dalam kotak, gunakan tombol BUKA GENERATOR MUSIK CLOUD di atas. Ketersediaan dan kuota mengikuti layanan Hugging Face.</p>
   <hr style="border:0;border-top:1px solid #34405e;margin:20px 0">
   <p class="muted"><b>Koneksi server sendiri (lanjutan):</b> bagian ini hanya digunakan jika sudah tersedia server ACE-Step HTTPS milik Anda.</p>
   <p class="muted">Hubungkan aplikasi ke server ACE-Step 1.5 yang sedang menyala. Karena situs ini memakai HTTPS, server musik juga harus memiliki alamat HTTPS yang dapat dijangkau dari internet. Alamat localhost di laptop tidak dapat langsung dipakai dari HP.</p>
