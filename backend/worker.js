@@ -76,10 +76,14 @@ Standar:
           { role: "user", content: prompt }
         ],
         max_tokens: 1800,
-        temperature: 0.85
+        temperature: 0.85,
+        chat_template_kwargs: { enable_thinking: false }
       });
 
-      const lyrics = result && (result.response || result.result);
+      // Support direct strings and OpenAI-compatible chat completion responses.
+      const lyrics = typeof result === "string" ? result :
+        (result && (result.response || result.result ||
+          result.choices?.[0]?.message?.content));
       if (!lyrics || typeof lyrics !== "string") {
         return json({ ok: false, error: "Model tidak mengembalikan teks lirik." }, 502, origin);
       }
