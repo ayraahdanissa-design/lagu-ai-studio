@@ -211,7 +211,7 @@ async function cekMesin(){
 async function buatMusik(){
  const b=baseApi(), l=nilai("lirik"), d=nilai("deskripsi"), g=nilai("genre");
  const s=document.getElementById("apiStatus"), btn=document.getElementById("buatMusik");
- if(!b){s.textContent="Isi alamat server ACE-Step HTTPS terlebih dahulu.";return}
+ if(!b){if(typeof window.buatMusikCloud==="function"){window.buatMusikCloud();return;}s.textContent="Modul generator cloud sedang dimuat. Muat ulang halaman lalu coba lagi.";return}
  if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Server harus menggunakan HTTPS agar browser mengizinkan koneksi dari aplikasi ini.";return}
  if(!l){s.textContent="Masukkan lirik lagu terlebih dahulu.";return}
  btn.disabled=true;
@@ -540,5 +540,123 @@ tampil();
 const savedApi=localStorage.getItem("laguAceApiBase")||""; if(savedApi) document.getElementById("apiBase").value=savedApi;
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
+
+<script type="module">
+import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client@1.15.0/dist/index.min.js";
+
+window.buatMusikCloud = async function(){
+ const status=document.getElementById("apiStatus");
+ const button=document.getElementById("buatMusik");
+ const lyrics=document.getElementById("lirik").value.trim();
+ const caption=[
+  document.getElementById("genre").value,
+  document.getElementById("suasana").value,
+  document.getElementById("deskripsi").value.trim(),
+  "Indonesian song, expressive lead vocals, polished arrangement"
+ ].filter(Boolean).join("; ");
+ if(!lyrics){status.textContent="Masukkan lirik lagu terlebih dahulu.";return;}
+ button.disabled=true;
+ document.getElementById("audioHasil").hidden=true;
+ document.getElementById("unduhHasil").hidden=true;
+ try{
+  status.textContent="Menghubungkan ke generator musik cloud ACE-Step...";
+  const app=await Client.connect("ACE-Music/Ace-Step-v1.5");
+  status.textContent="Membaca endpoint resmi generator cloud...";
+  const api=await app.view_api();
+  const named=api.named_endpoints||{};
+  const entries=Object.entries(named);
+  const match=entries.find(([name,ep])=>{
+   const p=ep.parameters||[];
+   const labels=p.map(x=>(x.label||"").toLowerCase());
+   const out=(ep.returns||[]).some(x=>(x.component||"").toLowerCase()==="audio");
+   return out && labels.some(x=>/caption|prompt/.test(x)) && labels.some(x=>/lyric/.test(x));
+  });
+  if(!match) throw new Error("Space cloud aktif, tetapi endpoint API yang menerima Prompt + Lyrics dan mengembalikan Audio tidak ditemukan. Generator tetap bisa dibuka lewat panel cloud.");
+  const [apiName,endpoint]=match;
+  const components=(app.config&&app.config.components)||[];
+  const dependencies=(app.config&&app.config.dependencies)||[];
+  const dep=dependencies.find(d=>d.api_name===apiName.replace(/^\//,"")||d.api_name===apiName);
+  const labels=(endpoint.parameters||[]);
+  let values;
+  if(dep&&Array.isArray(dep.inputs)&&dep.inputs.length){
+   values=dep.inputs.map(id=>{
+    const c=components.find(x=>x.id===id);
+    const p=c&&c.props?c.props:{};
+    const label=String(p.label||p.name||"").toLowerCase();
+    let v=p.value===undefined?null:p.value;
+    if(/caption|prompt/.test(label)) return caption;
+    if(/lyric/.test(label)) return lyrics;
+    if(/vocal language/.test(label)) return "id";
+    if(/audio duration|duration/.test(label)) return Number(document.getElementById("durasi").value);
+    if(/audio format/.test(label)) return "mp3";
+    if(/task type/.test(label)) return "text2music";
+    if(/instrumental/.test(label)) return false;
+    if(/think|thinking/.test(label)) return true;
+    if(/inference steps/.test(label)) return 8;
+    if(/batch size/.test(label)) return 1;
+    if(/^bpm/.test(label)) return 0;
+    if(/random seed/.test(label)) return true;
+    if(/^seed/.test(label)) return "-1";
+    return v;
+   });
+  }else{
+   values=labels.map(p=>{
+    const label=String(p.label||"").toLowerCase();
+    if(/caption|prompt/.test(label)) return caption;
+    if(/lyric/.test(label)) return lyrics;
+    if(/vocal language/.test(label)) return "id";
+    if(/audio duration|duration/.test(label)) return Number(document.getElementById("durasi").value);
+    if(/audio format/.test(label)) return "mp3";
+    if(/task type/.test(label)) return "text2music";
+    if(/instrumental/.test(label)) return false;
+    if(/think|thinking/.test(label)) return true;
+    if(/inference steps/.test(label)) return 8;
+    if(/batch size/.test(label)) return 1;
+    if(/^bpm/.test(label)) return 0;
+    if(/random seed/.test(label)) return true;
+    if(/^seed/.test(label)) return "-1";
+    return p.example_input!==undefined?p.example_input:null;
+   });
+  }
+  status.textContent="Permintaan dikirim ke ACE-Step. Menunggu proses generator cloud...";
+  const result=await app.predict(apiName,values);
+  const outputs=result&&Array.isArray(result.data)?result.data:[];
+  const returnList=endpoint.returns||[];
+  let audioIndex=returnList.findIndex(x=>(x.component||"").toLowerCase()==="audio");
+  if(audioIndex<0) audioIndex=outputs.findIndex(x=>x&&(typeof x==="string"||x.url||x.path));
+  const item=outputs[audioIndex];
+  if(!item) throw new Error("Generator merespons, tetapi hasil audio tidak ditemukan pada respons API.");
+  let url=typeof item==="string"?item:(item.url||item.path||"");
+  if(!url) throw new Error("Respons generator tidak memuat URL file audio.");
+  if(url.startsWith("/")) url="https://ace-music-ace-step-v1-5.hf.space"+url;
+  const audio=document.getElementById("audioHasil");
+  const link=document.getElementById("unduhHasil");
+  const filename=(document.getElementById("judul").value.trim()||"lagu-ai-studio").replace(/[\\/:*?"<>|]/g,"-")+".mp3";
+  try{
+   const response=await fetch(url);
+   if(!response.ok) throw new Error("HTTP "+response.status);
+   const blob=await response.blob();
+   if(!blob.size) throw new Error("file audio kosong");
+   await window.simpanBlobAudio(filename,blob,"audio/mpeg");
+   if(audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
+   audio.src=URL.createObjectURL(blob);
+   link.href=audio.src;
+   status.textContent="Lagu selesai dibuat oleh generator cloud dan MP3 tersimpan di koleksi perangkat.";
+  }catch(saveError){
+   audio.src=url;
+   link.href=url;
+   status.textContent="Lagu berhasil dibuat di cloud. Putar atau unduh melalui tautan; penyimpanan lokal otomatis tidak berhasil: "+saveError.message;
+  }
+  audio.hidden=false;
+  link.download=filename;
+  link.hidden=false;
+ }catch(error){
+  status.textContent="Koneksi generator cloud belum berhasil: "+(error&&error.message?error.message:String(error))+" Anda masih dapat memakai generator pada panel cloud di atas.";
+ }finally{
+  button.disabled=false;
+ }
+};
+</script>
+
 </body>
 </html>
