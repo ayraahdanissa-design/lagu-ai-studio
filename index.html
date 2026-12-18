@@ -146,6 +146,16 @@ button:disabled{opacity:.55;cursor:wait}
   <a id="unduhHasil" class="linkbtn full secondary" hidden download="lagu-ai-studio.mp3">UNDUH MP3</a>
  </section>
 
+ <section class="card" id="importAudio">
+  <h2>🎧 Putar MP3 Hasil Generator Cloud</h2>
+  <div class="note">Setelah membuat lagu di generator cloud dan mengunduh file MP3 ke HP, pilih file tersebut di sini untuk mendengarkan dan mengunduhnya kembali dari aplikasi.</div>
+  <label for="fileMp3">Pilih file lagu (MP3 atau audio)</label>
+  <input id="fileMp3" type="file" accept="audio/*">
+  <audio id="previewMp3" class="audio-result" controls hidden></audio>
+  <a id="downloadMp3" class="linkbtn full green" hidden download="lagu-ai-studio.mp3">UNDUH / SIMPAN LAGU</a>
+  <p class="muted">File diputar langsung dari perangkat ini dan tidak diunggah ke server. Untuk saat ini, file tidak otomatis tersimpan ke Koleksi Lagu.</p>
+ </section>
+
  <section class="card">
   <h2>📚 Koleksi Lagu Saya</h2>
   <div id="daftar"></div>
@@ -395,6 +405,23 @@ function hapusProyek(i){
  localStorage.setItem("laguStudio",JSON.stringify(proyek));
  tampil();
 }
+
+let fileAudioAktif="";
+document.getElementById("fileMp3").addEventListener("change",function(){
+ const file=this.files&&this.files[0];
+ const audio=document.getElementById("previewMp3");
+ const link=document.getElementById("downloadMp3");
+ if(fileAudioAktif)URL.revokeObjectURL(fileAudioAktif);
+ fileAudioAktif="";
+ audio.pause();audio.removeAttribute("src");audio.hidden=true;
+ link.removeAttribute("href");link.hidden=true;
+ if(!file)return;
+ if(!file.type.startsWith("audio/")){alert("Pilih file audio yang valid.");this.value="";return;}
+ fileAudioAktif=URL.createObjectURL(file);
+ audio.src=fileAudioAktif;audio.hidden=false;
+ link.href=fileAudioAktif;link.download=file.name||"lagu-ai-studio.mp3";link.hidden=false;
+ document.getElementById("importAudio").scrollIntoView({behavior:"smooth",block:"start"});
+});
 
 tampil();
 document.getElementById("apiBase").value=localStorage.getItem("laguAceApiBase")||"";
