@@ -1,12 +1,19 @@
 {
   "name": "Lagu AI Studio",
   "short_name": "Lagu AI",
-  "description": "Studio kreatif untuk menulis dan menyimpan karya lagu.",
+  "description": "Studio kreatif untuk menulis, membuat, dan menyimpan karya lagu.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#090e1d",
   "theme_color": "#090e1d",
-  "icons": []
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
