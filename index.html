@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagu AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#151e33}
+.logo{font-size:25px;font-weight:bold;color:#c5a4ff}
+main{max-width:700px;margin:auto;padding:20px}
+.hero{padding:25px;background:linear-gradient(135deg,#512c91,#183d70);border-radius:16px}
+.card{background:#151e33;padding:20px;border-radius:16px;margin-top:20px}
+label{display:block;margin:17px 0 8px}
+input,textarea,select{width:100%;padding:13px;background:#0b1428;color:white;border:1px solid #46516e;border-radius:9px;font-size:15px}
+textarea{min-height:110px}
+button{width:100%;padding:15px;background:#8258df;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:20px}
+#hasil{display:none;margin-top:15px;padding:15px;background:#263653;border-radius:10px}
+small{color:#b4bdd0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">♫ LAGU AI STUDIO</div>
+<small>AI Music Creation Platform</small>
+</header>
+<main>
+<div class="hero">
+<h1>Ciptakan Lagu Impianmu</h1>
+<p>Ubah ide dan perasaan menjadi sebuah karya musik.</p>
+</div>
+<div class="card">
+<h2>🎵 Studio Musik</h2>
+<label>Judul Lagu</label>
+<input id="judul" placeholder="Masukkan judul lagu">
+<label>Genre Musik</label>
+<select id="genre">
+<option>Pop Ballad</option>
+<option>Pop</option>
+<option>Rock</option>
+<option>Dangdut</option>
+<option>Jazz</option>
+<option>Akustik</option>
+<option>Religi</option>
+<option>Orkestra</option>
+</select>
+<label>Suasana Lagu</label>
+<select id="suasana">
+<option>Romantis dan menyentuh</option>
+<option>Sedih dan penuh kenangan</option>
+<option>Bahagia dan bersemangat</option>
+<option>Tenang dan damai</option>
+<option>Megah dan dramatis</option>
+</select>
+<label>Lirik Lagu</label>
+<textarea id="lirik" placeholder="Tulis lirik lagu di sini"></textarea>
+<label>Deskripsi Musik</label>
+<textarea id="deskripsi" placeholder="Jelaskan musik dan vokal yang diinginkan"></textarea>
+<button onclick="buat()">Simpan Konsep Lagu</button>
+<div id="hasil"></div>
+</div>
+</main>
+<script>
+function buat(){
+let j=document.getElementById('judul').value.trim();
+let h=document.getElementById('hasil');
+h.style.display='block';
+h.textContent=j?'Konsep lagu '+j+' berhasil disiapkan. Ini masih demo, belum menghasilkan audio.':'Silakan isi judul lagu terlebih dahulu.';
+}
+</script>
+</body>
+</html>
