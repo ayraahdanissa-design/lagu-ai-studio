@@ -580,7 +580,9 @@ tampilkanKoleksiAudio();
 
 tampil();
 const savedApi=localStorage.getItem("laguAceApiBase")||""; if(savedApi) document.getElementById("apiBase").value=savedApi;
-const savedLyricsApi=localStorage.getItem("laguLyricsApi")||""; if(savedLyricsApi) document.getElementById("lyricsApi").value=savedLyricsApi;
+const defaultLyricsApi="https://lagu-ai-studio.irulgigi.workers.dev";
+const savedLyricsApi=localStorage.getItem("laguLyricsApi")||defaultLyricsApi;
+document.getElementById("lyricsApi").value=savedLyricsApi;
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 
