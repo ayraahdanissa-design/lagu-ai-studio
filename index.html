@@ -248,9 +248,24 @@ async function buatMusik(){
     if(!file)throw new Error("Pekerjaan selesai, tetapi alamat MP3 tidak ditemukan.");
     const url=/^https?:\/\//i.test(file)?file:(file.startsWith("/")?b+file:b+"/"+file);
     const audio=document.getElementById("audioHasil");
-    audio.src=url;audio.hidden=false;
-    const a=document.getElementById("unduhHasil");a.href=url;a.hidden=false;
-    s.textContent="Lagu berhasil dibuat. Putar atau unduh MP3 di bawah.";
+    const a=document.getElementById("unduhHasil");
+    s.textContent="Lagu selesai dibuat. Menyiapkan MP3 untuk diputar dan disimpan...";
+    try{
+     const fileResponse=await fetch(url);
+     if(!fileResponse.ok)throw new Error("Audio tidak dapat diambil (HTTP "+fileResponse.status+").");
+     const blob=await fileResponse.blob();
+     if(!blob.size)throw new Error("File audio kosong.");
+     const nama=(nilai("judul")||"lagu-ai-studio").replace(/[\\/:*?"<>|]/g,"-")+".mp3";
+     await simpanBlobAudio(nama,blob,"audio/mpeg");
+     if(audio.src.startsWith("blob:"))URL.revokeObjectURL(audio.src);
+     audio.src=URL.createObjectURL(blob);
+     a.href=audio.src;a.download=nama;
+     s.textContent="MP3 berhasil dibuat dan otomatis disimpan ke koleksi perangkat.";
+    }catch(saveError){
+     audio.src=url;a.src=url;a.download="lagu-ai-studio.mp3";
+     s.textContent="Lagu selesai dibuat. Putar atau unduh melalui tautan; penyimpanan otomatis gagal: "+saveError.message;
+    }
+    audio.hidden=false;a.hidden=false;
     selesai=true;break;
    }
    const posisi=Number.isFinite(z.queue_position)?(" | antrean: "+z.queue_position):"";
@@ -467,13 +482,16 @@ function bukaDatabaseAudio(){
   req.onerror=()=>reject(req.error||new Error("Database audio gagal dibuka."));
  });
 }
-async function simpanAudioLokal(file){
+async function simpanBlobAudio(name,blob,type){
  const db=dbAudio||await bukaDatabaseAudio();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction("audio","readwrite");
-  tx.objectStore("audio").add({name:file.name,type:file.type||"audio/mpeg",blob:file,createdAt:Date.now()});
+  tx.objectStore("audio").add({name:name||"lagu.mp3",type:type||"audio/mpeg",blob:blob,createdAt:Date.now()});
   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Gagal menyimpan audio."));
  });
+}
+async function simpanAudioLokal(file){
+ return simpanBlobAudio(file.name,file,file.type||"audio/mpeg");
 }
 async function tampilkanKoleksiAudio(){
  const area=document.getElementById("koleksiMp3");
@@ -508,7 +526,7 @@ document.getElementById("fileMp3").addEventListener("change",async function(){
  audio.pause();audio.removeAttribute("src");audio.hidden=true;
  link.removeAttribute("href");link.hidden=true;
  if(!file)return;
- if(!file.type.startsWith("audio/")){alert("Pilih file audio yang valid.");this.value="";return;}
+ if(!(file.type.startsWith("audio/")||/\\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name))){alert("Pilih file audio yang valid.");this.value="";return;}
  fileAudioAktif=URL.createObjectURL(file);
  audio.src=fileAudioAktif;audio.hidden=false;
  link.href=fileAudioAktif;link.download=file.name||"lagu-ai-studio.mp3";link.hidden=false;
