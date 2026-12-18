@@ -3,7 +3,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090e1d"><meta name="description" content="Lagu AI Studio — ruang kreatif untuk menulis, menyimpan, dan mengembangkan karya lagu."><link rel="manifest" href="manifest.json">
 <title>Lagu AI Studio</title>
 <style>
 *{box-sizing:border-box}
@@ -299,5 +299,6 @@ function hapusProyek(i){
 
 tampil();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
 </html>
