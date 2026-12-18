@@ -197,30 +197,35 @@ function headersApi(){
 }
 async function cekMesin(){
  const b=baseApi(), s=document.getElementById("apiStatus"), btn=document.getElementById("testApi");
- if(!b){s.textContent="Masukkan alamat server ACE-Step terlebih dahulu.";return} if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Alamat server harus diawali https:// karena situs aplikasi ini memakai HTTPS. Alamat http:// atau localhost akan diblokir browser.";return}
- btn.disabled=true;s.textContent="Memeriksa server...";
+ if(!b){s.textContent="Masukkan alamat server ACE-Step REST API terlebih dahulu.";return}
+ if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Alamat server harus memakai HTTPS karena aplikasi ini dibuka melalui HTTPS.";return}
+ btn.disabled=true;s.textContent="Memeriksa server ACE-Step...";
  try{
   const r=await fetch(b+"/health",{headers:document.getElementById("apiKey").value?{"Authorization":"Bearer "+document.getElementById("apiKey").value.trim()}:{}});
-  if(!r.ok)throw new Error("Server merespons HTTP "+r.status);
-  const d=await r.json();
-  s.textContent="Server merespons. Mesin AI dapat dijangkau.";
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.detail||j.error||"HTTP "+r.status);
+  if(j.error)throw new Error(j.error);
+  const d=j.data||j;
+  if(d.status!=="ok")throw new Error("Respons server tidak dikenali sebagai ACE-Step API.");
+  s.textContent="Terhubung: ACE-Step API aktif dan siap menerima tugas.";
  }catch(e){
-  s.textContent="Belum tersambung: "+e.message+". Pastikan server menyala, alamat benar, dan akses browser/CORS diizinkan.";
+  s.textContent="Koneksi gagal: "+e.message+". Pastikan alamat menunjuk ke server ACE-Step REST API, bukan halaman demo Gradio.";
  }finally{btn.disabled=false}
 }
 async function buatMusik(){
  const b=baseApi(), l=nilai("lirik"), d=nilai("deskripsi"), g=nilai("genre");
  const s=document.getElementById("apiStatus"), btn=document.getElementById("buatMusik");
- if(!b){if(typeof window.buatMusikCloud==="function"){window.buatMusikCloud();return;}s.textContent="Modul generator cloud sedang dimuat. Muat ulang halaman lalu coba lagi.";return}
- if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Server harus menggunakan HTTPS agar browser mengizinkan koneksi dari aplikasi ini.";return}
+ if(!b){s.textContent="Belum ada server ACE-Step REST API yang dikonfigurasi. Gunakan generator cloud terpisah di atas; tombol otomatis memerlukan server REST API.";return}
+ if(location.protocol==="https:" && !b.startsWith("https://")){s.textContent="Server harus menggunakan HTTPS agar dapat diakses dari aplikasi.";return}
  if(!l){s.textContent="Masukkan lirik lagu terlebih dahulu.";return}
  btn.disabled=true;
  document.getElementById("audioHasil").hidden=true;
  document.getElementById("unduhHasil").hidden=true;
  try{
-  s.textContent="Mengirim permintaan ke ACE-Step...";
+  const headers=headersApi();
+  s.textContent="Mengirim lagu ke ACE-Step...";
   const payload={
-   caption:g+"; "+(d||"Aransemen matang, melodi kuat, vokal ekspresif, dinamika berkembang, produksi bersih."),
+   prompt:g+"; "+(d||"Aransemen matang, melodi kuat, vokal ekspresif, dinamika berkembang, produksi bersih."),
    lyrics:l,
    task_type:"text2music",
    vocal_language:"id",
@@ -230,51 +235,54 @@ async function buatMusik(){
    inference_steps:8,
    batch_size:1
   };
-  const r=await fetch(b+"/v1/music/generate",{method:"POST",headers:headersApi(),body:JSON.stringify(payload)});
+  const r=await fetch(b+"/release_task",{method:"POST",headers,body:JSON.stringify(payload)});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.detail||j.error||"Gagal mengirim tugas (HTTP "+r.status+").");
-  const task=j.job_id;
-  if(!task)throw new Error("Server tidak mengembalikan ID pekerjaan.");
+  if(!r.ok||j.error)throw new Error(j.detail||j.error||"Gagal mengirim tugas (HTTP "+r.status+").");
+  const taskId=(j.data||j).task_id;
+  if(!taskId)throw new Error("Server tidak mengembalikan task_id.");
   let selesai=false;
-  for(let i=0;i<300;i++){
-   await new Promise(ok=>setTimeout(ok,2000));
-   const q=await fetch(b+"/v1/jobs/"+encodeURIComponent(task),{headers:headersApi()});
+  for(let i=0;i<200;i++){
+   await new Promise(ok=>setTimeout(ok,3000));
+   const q=await fetch(b+"/query_result",{method:"POST",headers,body:JSON.stringify({task_id_list:[taskId]})});
    const z=await q.json().catch(()=>({}));
-   if(!q.ok)throw new Error(z.detail||z.error||"Gagal memeriksa hasil (HTTP "+q.status+").");
-   if(z.status==="failed")throw new Error(z.error||"Pembuatan lagu gagal di server.");
-   if(z.status==="succeeded"){
-    const result=z.result||{};
-    const file=result.first_audio_path||(Array.isArray(result.audio_paths)?result.audio_paths[0]:"");
-    if(!file)throw new Error("Pekerjaan selesai, tetapi alamat MP3 tidak ditemukan.");
-    const url=/^https?:\/\//i.test(file)?file:(file.startsWith("/")?b+file:b+"/"+file);
+   if(!q.ok||z.error)throw new Error(z.detail||z.error||"Gagal memeriksa status (HTTP "+q.status+").");
+   const items=(z.data||[]);
+   const item=Array.isArray(items)?items[0]:items;
+   if(!item)throw new Error("Server belum mengembalikan status tugas.");
+   let result=item.result||null;
+   if(typeof result==="string"){
+    try{result=JSON.parse(result)}catch(e){result=null}
+   }
+   const audioInfo=Array.isArray(result)?result[0]:result;
+   const taskStatus=Number(item.status);
+   const audioStatus=audioInfo?Number(audioInfo.status):NaN;
+   if(taskStatus===2||audioStatus===2)throw new Error((audioInfo&&audioInfo.error)||"ACE-Step gagal membuat lagu.");
+   if(taskStatus===1||audioStatus===1){
+    const file=audioInfo&&audioInfo.file;
+    if(!file)throw new Error("Tugas selesai, tetapi alamat file audio tidak ditemukan.");
+    const audioUrl=/^https?:\/\//i.test(file)?file:(file.startsWith("/v1/audio")?b+file:b+"/v1/audio?path="+encodeURIComponent(file));
+    s.textContent="Lagu selesai. Mengambil file MP3...";
+    const fileResponse=await fetch(audioUrl,{headers:document.getElementById("apiKey").value?{"Authorization":"Bearer "+document.getElementById("apiKey").value.trim()}:{}});
+    if(!fileResponse.ok)throw new Error("File audio gagal diunduh (HTTP "+fileResponse.status+").");
+    const blob=await fileResponse.blob();
+    if(!blob.size)throw new Error("File audio kosong.");
+    const nama=(nilai("judul")||"lagu-ai-studio").replace(/[\\/:*?"<>|]/g,"-")+".mp3";
+    await simpanBlobAudio(nama,blob,"audio/mpeg");
     const audio=document.getElementById("audioHasil");
     const a=document.getElementById("unduhHasil");
-    s.textContent="Lagu selesai dibuat. Menyiapkan MP3 untuk diputar dan disimpan...";
-    try{
-     const fileResponse=await fetch(url);
-     if(!fileResponse.ok)throw new Error("Audio tidak dapat diambil (HTTP "+fileResponse.status+").");
-     const blob=await fileResponse.blob();
-     if(!blob.size)throw new Error("File audio kosong.");
-     const nama=(nilai("judul")||"lagu-ai-studio").replace(/[\\/:*?"<>|]/g,"-")+".mp3";
-     await simpanBlobAudio(nama,blob,"audio/mpeg");
-     if(audio.src.startsWith("blob:"))URL.revokeObjectURL(audio.src);
-     audio.src=URL.createObjectURL(blob);
-     a.href=audio.src;a.download=nama;
-     s.textContent="MP3 berhasil dibuat dan otomatis disimpan ke koleksi perangkat.";
-    }catch(saveError){
-     audio.src=url;a.src=url;a.download="lagu-ai-studio.mp3";
-     s.textContent="Lagu selesai dibuat. Putar atau unduh melalui tautan; penyimpanan otomatis gagal: "+saveError.message;
-    }
+    if(audio.src.startsWith("blob:"))URL.revokeObjectURL(audio.src);
+    audio.src=URL.createObjectURL(blob);
+    a.href=audio.src;a.download=nama;
     audio.hidden=false;a.hidden=false;
+    s.textContent="Berhasil! MP3 sudah dibuat dan disimpan di koleksi perangkat.";
     selesai=true;break;
    }
-   const posisi=Number.isFinite(z.queue_position)?(" | antrean: "+z.queue_position):"";
-   const eta=Number.isFinite(z.eta_seconds)?(" | perkiraan: "+Math.ceil(z.eta_seconds)+" detik"):"";
-   s.textContent=(z.status==="running"?"Musik sedang dibuat":"Menunggu antrean")+posisi+eta;
+   const posisi=Number.isFinite(Number(item.queue_position))?" | antrean: "+item.queue_position:"";
+   s.textContent="Musik sedang diproses ACE-Step"+posisi+" ("+(i+1)+"/200)...";
   }
-  if(!selesai)throw new Error("Waktu tunggu habis. Periksa server ACE-Step dan coba lagi.");
+  if(!selesai)throw new Error("Waktu tunggu 10 menit habis. Periksa kondisi server dan antreannya.");
  }catch(e){
-  s.textContent="Belum berhasil: "+e.message+" Pastikan alamat server benar, HTTPS aktif, dan CORS mengizinkan website ini.";
+  s.textContent="Pembuatan belum berhasil: "+e.message;
  }finally{btn.disabled=false}
 }
 
