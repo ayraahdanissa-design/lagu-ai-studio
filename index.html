@@ -153,7 +153,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="apiStatus">Belum ada server REST API yang dikonfigurasi. Demo cloud di atas dibuka secara terpisah.</p>
   <label>Durasi lagu</label>
   <select id="durasi"><option value="60">1 menit (uji coba)</option><option value="120">2 menit</option><option value="180">3 menit</option></select>
-  <button class="full green" id="buatMusik" onclick="buatMusik()">♫ BUAT MUSIK + VOKAL (MP3)</button>
+  <button class="full green" id="buatMusik" onclick="buatMusikCloud()">♫ BUAT MUSIK + VOKAL (MP3)</button>
   <audio id="audioHasil" class="audio-result" controls hidden></audio>
   <a id="unduhHasil" class="linkbtn full secondary" hidden download="lagu-ai-studio.mp3">UNDUH MP3</a>
  </section>
@@ -404,7 +404,7 @@ HASIL:
 Berikan judul terbaik, lirik lengkap, lalu penjelasan singkat tentang makna lagu. Jangan memberikan lirik asal-asalan. Utamakan kualitas daripada kecepatan.`;
 
  document.getElementById("arahan").value=prompt;
- document.getElementById("pesan").textContent="Arahan penulisan berhasil disusun. Salin dan gunakan di ChatGPT.";
+ document.getElementById("pesan").textContent="Arahan penulisan berhasil disusun. Anda dapat menyalinnya sebagai panduan; generator AI internal akan tersedia setelah backend aktif.";
 }
 
 async function salinArahan(){
